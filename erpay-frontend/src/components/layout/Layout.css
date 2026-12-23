@@ -1,0 +1,166 @@
+
+.erp-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7f9;
+  color: #202b35;
+  font-family: Arial, sans-serif;
+}
+
+.sidebar {
+  width: 250px;
+  background: #ffffff;
+  border-right: 1px solid #e8ecef;
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 45px;
+  padding-left: 8px;
+}
+
+.brand h2 {
+  font-size: 24px;
+  color: #159a62;
+  letter-spacing: 1px;
+}
+
+.brand-logo {
+  background: #159a62;
+  color: white;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.menu-heading {
+  font-size: 11px;
+  color: #9aa4ad;
+  font-weight: bold;
+  margin: 0 0 15px 10px;
+  letter-spacing: 1px;
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 12px;
+  border-radius: 9px;
+  color: #687580;
+  text-decoration: none;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.nav-link:hover {
+  background: #f0f8f4;
+  color: #159a62;
+}
+
+.nav-link.active {
+  background: #e9f6ef;
+  color: #159a62;
+  font-weight: bold;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 15px 12px;
+  display: flex;
+  gap: 12px;
+  color: #687580;
+  cursor: pointer;
+}
+
+.main-area {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  height: 85px;
+  background: white;
+  border-bottom: 1px solid #e8ecef;
+  padding: 0 35px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.topbar h3 {
+  font-size: 17px;
+}
+
+.topbar p {
+  color: #89949e;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.profile-avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #159a62;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.page-content {
+  padding: 30px;
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: 75px;
+    padding: 20px 10px;
+  }
+
+  .brand {
+    padding: 0;
+    justify-content: center;
+  }
+
+  .brand h2,
+  .menu-heading,
+  .nav-link span,
+  .sidebar-bottom span {
+    display: none;
+  }
+
+  .nav-link {
+    justify-content: center;
+  }
+
+  .topbar {
+    padding: 0 15px;
+  }
+
+  .page-content {
+    padding: 18px;
+  }
+}

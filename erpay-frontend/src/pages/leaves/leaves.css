@@ -1,0 +1,260 @@
+
+.leaves-page {
+  padding: 28px;
+  color: #202b26;
+}
+
+.leaves-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.leaves-header h1 {
+  font-size: 26px;
+  margin: 0 0 7px;
+}
+
+.leaves-header p,
+.leave-table-heading p {
+  color: #84908a;
+  font-size: 14px;
+  margin: 0;
+}
+
+.leave-header-icon {
+  background: #e8f6ef;
+  color: #159a62;
+  padding: 13px;
+  border-radius: 12px;
+}
+
+.leave-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.leave-stat-card {
+  background: white;
+  border: 1px solid #edf0ee;
+  border-radius: 13px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.leave-stat-icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leave-stat-card p {
+  color: #84908a;
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+
+.leave-stat-card h2 {
+  font-size: 24px;
+  margin: 0;
+}
+
+.total-icon { background: #e8f1ff; color: #3978ce; }
+.pending-icon { background: #fff4df; color: #d99a27; }
+.approved-icon { background: #e5f7ed; color: #159a62; }
+.rejected-icon { background: #ffebeb; color: #dc5555; }
+
+.leave-table-card {
+  background: white;
+  border: 1px solid #edf0ee;
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.leave-table-heading {
+  padding: 22px;
+}
+
+.leave-table-heading h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.leave-toolbar {
+  padding: 0 22px 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.leave-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e5eae7;
+  border-radius: 8px;
+  padding: 0 12px;
+  width: 300px;
+  color: #84908a;
+}
+
+.leave-search input {
+  border: none;
+  outline: none;
+  padding: 11px 0;
+  width: 100%;
+  font-size: 13px;
+}
+
+.leave-toolbar select {
+  border: 1px solid #e5eae7;
+  border-radius: 8px;
+  padding: 10px 13px;
+  color: #45534b;
+  background: white;
+  outline: none;
+}
+
+.leave-table-wrapper {
+  overflow-x: auto;
+}
+
+.leave-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+}
+
+.leave-table th {
+  background: #f8faf9;
+  color: #84908a;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  padding: 14px 18px;
+}
+
+.leave-table td {
+  padding: 16px 18px;
+  border-bottom: 1px solid #f0f2f1;
+  font-size: 13px;
+  color: #536158;
+}
+
+.leave-employee {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.leave-employee strong {
+  color: #26342c;
+  font-size: 13px;
+}
+
+.leave-employee span {
+  color: #929c96;
+  font-size: 11px;
+}
+
+.leave-status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.leave-status.pending {
+  background: #fff4df;
+  color: #c18a20;
+}
+
+.leave-status.approved {
+  background: #e5f7ed;
+  color: #159a62;
+}
+
+.leave-status.rejected {
+  background: #ffebeb;
+  color: #d84f4f;
+}
+
+.leave-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.leave-actions button {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.approve-btn {
+  background: #e5f7ed;
+  color: #159a62;
+}
+
+.reject-btn {
+  background: #ffebeb;
+  color: #d84f4f;
+}
+
+.leave-actions button:hover {
+  opacity: 0.75;
+}
+
+.leave-no-action {
+  color: #929c96;
+  font-size: 12px;
+}
+
+.leave-empty {
+  text-align: center;
+  padding: 35px !important;
+  color: #929c96 !important;
+}
+
+.leave-record-count {
+  padding: 16px 22px;
+  color: #84908a;
+  font-size: 12px;
+}
+
+@media (max-width: 1000px) {
+  .leave-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .leaves-page {
+    padding: 16px;
+  }
+
+  .leave-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .leave-toolbar {
+    flex-direction: column;
+  }
+
+  .leave-search {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

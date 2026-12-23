@@ -1,0 +1,231 @@
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dashboard-heading h1 {
+  font-size: 27px;
+  margin-bottom: 7px;
+}
+
+.dashboard-heading p,
+.panel-heading p {
+  color: #89949e;
+  font-size: 13px;
+}
+
+.date-label {
+  background: white;
+  padding: 11px 16px;
+  border: 1px solid #e8ecef;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.stat-card,
+.dashboard-panel {
+  background: white;
+  border: 1px solid #e9edef;
+  border-radius: 12px;
+  padding: 21px;
+}
+
+.stat-card p {
+  color: #7c8791;
+  font-size: 13px;
+  margin: 15px 0 7px;
+}
+
+.stat-card h2 {
+  font-size: 27px;
+  margin-bottom: 9px;
+}
+
+.stat-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.green { background: #e6f6ed; color: #159a62; }
+.blue { background: #e9f1ff; color: #3978d5; }
+.orange { background: #fff1df; color: #e99a36; }
+.purple { background: #f1eaff; color: #8961cf; }
+
+.stat-change {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #159a62;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 20px;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.panel-heading h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.panel-heading > span {
+  font-size: 12px;
+  color: #159a62;
+}
+
+.attendance-chart {
+  height: 190px;
+  display: flex;
+  justify-content: space-around;
+  gap: 15px;
+}
+
+.chart-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #89949e;
+}
+
+.chart-bar-area {
+  height: 160px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #f6f8f7;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.chart-bar {
+  width: 55%;
+  background: #159a62;
+  border-radius: 6px 6px 0 0;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid #edf0f2;
+  font-size: 13px;
+  color: #74808b;
+}
+
+.summary-item strong {
+  color: #27333c;
+}
+
+.summary-item .paid-status {
+  color: #e99a36;
+}
+
+.employee-panel {
+  overflow: hidden;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: #89949e;
+  font-size: 12px;
+  font-weight: 500;
+  background: #f8faf9;
+}
+
+th, td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #edf0f2;
+  font-size: 13px;
+}
+
+td {
+  color: #52606b;
+}
+
+td:first-child {
+  color: #26333d;
+  font-weight: 600;
+}
+
+.status-active,
+.status-leave {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.status-active {
+  background: #e6f6ed;
+  color: #159a62;
+}
+
+.status-leave {
+  background: #fff1df;
+  color: #d88b28;
+}
+
+@media (max-width: 1000px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 450px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .date-label {
+    display: none;
+  }
+}
