@@ -229,3 +229,52 @@ td:first-child {
     display: none;
   }
 }
+
+/* Dashboard Refresh Button */
+
+.dashboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dashboard-refresh-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #159a62;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.dashboard-refresh-btn:hover {
+  background: #117d50;
+}
+
+.dashboard-refresh-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.refresh-spin {
+  animation: refreshRotation 1s linear infinite;
+}
+
+@keyframes refreshRotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-actions {
+    flex-wrap: wrap;
+  }
+}
