@@ -12,6 +12,7 @@ import connectDB from "./config/db.js";
 import employeeRoutes from "./routes/employeeRoutes.js";
 import attendanceRoutes from "./routes/attendanceRoutes.js";
 import leaveRoutes from "./routes/leaveRoutes.js";
+import payrollRoutes from "./routes/payrollRoutes.js";
 
 dotenv.config();
 
@@ -42,6 +43,10 @@ app.use("/api/attendance", attendanceRoutes);
 
 // Leave Routes
 app.use("/api/leaves", leaveRoutes);
+
+// Payroll Routes
+app.use("/api/payroll", payrollRoutes);
+
 
 // Server Port
 const PORT = process.env.PORT || 5000;
