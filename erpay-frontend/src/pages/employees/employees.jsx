@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Search,
   Plus,
@@ -11,59 +11,62 @@ import {
 
 import "./employees.css";
 
-function Employees() {
-  const [employees, setEmployees] = useState([
-    {
-      id: "EMP001",
-      name: "Aarav Sharma",
-      department: "Engineering",
-      role: "Developer",
-      email: "aarav@example.com",
-      status: "Active"
-    },
-    {
-      id: "EMP002",
-      name: "Priya Verma",
-      department: "HR",
-      role: "HR Manager",
-      email: "priya@example.com",
-      status: "Active"
-    },
-    {
-      id: "EMP003",
-      name: "Rahul Mehta",
-      department: "Finance",
-      role: "Accountant",
-      email: "rahul@example.com",
-      status: "On Leave"
-    },
-    {
-      id: "EMP004",
-      name: "Ananya Singh",
-      department: "Marketing",
-      role: "Designer",
-      email: "ananya@example.com",
-      status: "Active"
-    }
-  ]);
+const API_URL = "http://localhost:5000/api/employees";
 
+function Employees() {
+  const [employees, setEmployees] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("All");
   const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const [form, setForm] = useState({
-    name: "",
+  const emptyForm = {
+    employeeId: "",
+    fullName: "",
+    email: "",
+    phone: "",
     department: "Engineering",
-    role: "",
-    email: ""
-  });
+    designation: "",
+    employmentType: "Full-time",
+    joiningDate: "",
+    salary: "",
+    status: "Active"
+  };
+
+  const [form, setForm] = useState(emptyForm);
+
+  // Fetch employees from MongoDB
+  async function fetchEmployees() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(API_URL);
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to fetch employees");
+      }
+
+      setEmployees(result.data);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
 
   // Search and department filter
   const filteredEmployees = employees.filter((employee) => {
     const matchesSearch =
-      employee.name.toLowerCase().includes(search.toLowerCase()) ||
-      employee.id.toLowerCase().includes(search.toLowerCase());
+      employee.fullName.toLowerCase().includes(search.toLowerCase()) ||
+      employee.employeeId.toLowerCase().includes(search.toLowerCase());
 
     const matchesDepartment =
       department === "All" ||
@@ -72,90 +75,104 @@ function Employees() {
     return matchesSearch && matchesDepartment;
   });
 
-  // Open form for adding employee
+  // Open add form
   function openAddForm() {
     setEditingId(null);
-
-    setForm({
-      name: "",
-      department: "Engineering",
-      role: "",
-      email: ""
-    });
-
+    setForm(emptyForm);
+    setError("");
     setShowForm(true);
   }
 
-  // Open form for editing employee
+  // Open edit form
   function editEmployee(employee) {
-    setEditingId(employee.id);
+    setEditingId(employee._id);
 
     setForm({
-      name: employee.name,
+      employeeId: employee.employeeId,
+      fullName: employee.fullName,
+      email: employee.email,
+      phone: employee.phone || "",
       department: employee.department,
-      role: employee.role,
-      email: employee.email
+      designation: employee.designation,
+      employmentType: employee.employmentType,
+      joiningDate: new Date(employee.joiningDate)
+        .toISOString()
+        .split("T")[0],
+      salary: employee.salary,
+      status: employee.status
     });
 
+    setError("");
     setShowForm(true);
   }
 
   // Add or update employee
-  function saveEmployee(e) {
+  async function saveEmployee(e) {
     e.preventDefault();
+    setError("");
 
-    if (editingId) {
-      setEmployees((previousEmployees) =>
-        previousEmployees.map((employee) =>
-          employee.id === editingId
-            ? { ...employee, ...form }
-            : employee
-        )
+    const employeeData = {
+      ...form,
+      salary: Number(form.salary) || 0
+    };
+
+    try {
+      const response = await fetch(
+        editingId ? `${API_URL}/${editingId}` : API_URL,
+        {
+          method: editingId ? "PUT" : "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(employeeData)
+        }
       );
-    } else {
-      const highestId = employees.reduce((max, employee) => {
-        const number = Number(employee.id.replace("EMP", ""));
-        return Math.max(max, number);
-      }, 0);
 
-      const newEmployee = {
-        id: `EMP${String(highestId + 1).padStart(3, "0")}`,
-        ...form,
-        status: "Active"
-      };
+      const result = await response.json();
 
-      setEmployees((previousEmployees) => [
-        ...previousEmployees,
-        newEmployee
-      ]);
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to save employee");
+      }
+
+      await fetchEmployees();
+      closeForm();
+    } catch (error) {
+      setError(error.message);
     }
-
-    closeForm();
   }
 
-  // Close and reset form
+  // Close form
   function closeForm() {
     setShowForm(false);
     setEditingId(null);
-
-    setForm({
-      name: "",
-      department: "Engineering",
-      role: "",
-      email: ""
-    });
+    setForm(emptyForm);
+    setError("");
   }
 
   // Delete employee
-  function deleteEmployee(id) {
+  async function deleteEmployee(id) {
     const confirmed = window.confirm(
       "Are you sure you want to delete this employee?"
     );
 
-    if (confirmed) {
-      setEmployees((previousEmployees) =>
-        previousEmployees.filter((employee) => employee.id !== id)
-      );
+    if (!confirmed) return;
+
+    try {
+      setError("");
+
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE"
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to delete employee");
+      }
+
+      await fetchEmployees();
+    } catch (error) {
+      setError(error.message);
     }
   }
 
@@ -182,7 +199,6 @@ function Employees() {
       <div className="employee-stats">
         <div className="employee-stat-card">
           <Users size={23} />
-
           <div>
             <p>Total Employees</p>
             <h2>{employees.length}</h2>
@@ -236,18 +252,27 @@ function Employees() {
             </thead>
 
             <tbody>
-              {filteredEmployees.map((employee) => (
-                <tr key={employee.id}>
 
-                  <td>{employee.id}</td>
+              {loading && (
+                <tr>
+                  <td colSpan="7" className="no-employees">
+                    Loading employees...
+                  </td>
+                </tr>
+              )}
+
+              {!loading && filteredEmployees.map((employee) => (
+                <tr key={employee._id}>
+
+                  <td>{employee.employeeId}</td>
 
                   <td className="employee-name">
-                    {employee.name}
+                    {employee.fullName}
                   </td>
 
                   <td>{employee.department}</td>
 
-                  <td>{employee.role}</td>
+                  <td>{employee.designation}</td>
 
                   <td>{employee.email}</td>
 
@@ -275,7 +300,7 @@ function Employees() {
                     <button
                       className="delete-employee-btn"
                       title="Delete employee"
-                      onClick={() => deleteEmployee(employee.id)}
+                      onClick={() => deleteEmployee(employee._id)}
                     >
                       <Trash2 size={17} />
                     </button>
@@ -284,7 +309,7 @@ function Employees() {
                 </tr>
               ))}
 
-              {filteredEmployees.length === 0 && (
+              {!loading && filteredEmployees.length === 0 && (
                 <tr>
                   <td colSpan="7" className="no-employees">
                     No employees found.
@@ -327,19 +352,27 @@ function Employees() {
 
             <form onSubmit={saveEmployee}>
 
-              <label>Full Name</label>
-
+              <label>Employee ID</label>
               <input
                 required
-                value={form.name}
+                value={form.employeeId}
                 onChange={(e) =>
-                  setForm({ ...form, name: e.target.value })
+                  setForm({ ...form, employeeId: e.target.value })
+                }
+                placeholder="Example: EMP003"
+              />
+
+              <label>Full Name</label>
+              <input
+                required
+                value={form.fullName}
+                onChange={(e) =>
+                  setForm({ ...form, fullName: e.target.value })
                 }
                 placeholder="Enter employee name"
               />
 
               <label>Email Address</label>
-
               <input
                 required
                 type="email"
@@ -350,8 +383,16 @@ function Employees() {
                 placeholder="Enter email address"
               />
 
-              <label>Department</label>
+              <label>Phone Number</label>
+              <input
+                value={form.phone}
+                onChange={(e) =>
+                  setForm({ ...form, phone: e.target.value })
+                }
+                placeholder="Enter phone number"
+              />
 
+              <label>Department</label>
               <select
                 value={form.department}
                 onChange={(e) =>
@@ -365,15 +406,63 @@ function Employees() {
               </select>
 
               <label>Job Position</label>
-
               <input
                 required
-                value={form.role}
+                value={form.designation}
                 onChange={(e) =>
-                  setForm({ ...form, role: e.target.value })
+                  setForm({ ...form, designation: e.target.value })
                 }
                 placeholder="Enter job position"
               />
+
+              <label>Employment Type</label>
+              <select
+                value={form.employmentType}
+                onChange={(e) =>
+                  setForm({ ...form, employmentType: e.target.value })
+                }
+              >
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Contract">Contract</option>
+                <option value="Intern">Intern</option>
+              </select>
+
+              <label>Joining Date</label>
+              <input
+                required
+                type="date"
+                value={form.joiningDate}
+                onChange={(e) =>
+                  setForm({ ...form, joiningDate: e.target.value })
+                }
+              />
+
+              <label>Salary</label>
+              <input
+                type="number"
+                min="0"
+                value={form.salary}
+                onChange={(e) =>
+                  setForm({ ...form, salary: e.target.value })
+                }
+                placeholder="Enter salary"
+              />
+
+              <label>Status</label>
+              <select
+                value={form.status}
+                onChange={(e) =>
+                  setForm({ ...form, status: e.target.value })
+                }
+              >
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+
+              {error && (
+                <p style={{ color: "red" }}>{error}</p>
+              )}
 
               <div className="modal-actions">
 
@@ -399,6 +488,10 @@ function Employees() {
           </div>
 
         </div>
+      )}
+
+      {error && !showForm && (
+        <p style={{ color: "red" }}>{error}</p>
       )}
 
     </div>
