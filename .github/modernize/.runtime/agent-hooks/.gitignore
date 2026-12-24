@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+erpay-backend/.env
+erpay-frontend/.env
