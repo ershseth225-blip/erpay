@@ -1,12 +1,28 @@
 
 import Attendance from "../models/Attendance.js";
 
-// Get all attendance records
+// Add Attendance
+export const createAttendance = async (req, res) => {
+  try {
+    const attendance = await Attendance.create(req.body);
+
+    res.status(201).json({
+      success: true,
+      message: "Attendance added successfully",
+      data: attendance,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// Get All Attendance
 export const getAttendance = async (req, res) => {
   try {
-    const records = await Attendance.find()
-      .populate("employee")
-      .sort({ date: -1 });
+    const records = await Attendance.find().sort({ date: -1 });
 
     res.status(200).json({
       success: true,
@@ -21,37 +37,14 @@ export const getAttendance = async (req, res) => {
   }
 };
 
-// Create attendance record
-export const createAttendance = async (req, res) => {
-  try {
-    const record = await Attendance.create(req.body);
-
-    const populatedRecord = await record.populate("employee");
-
-    res.status(201).json({
-      success: true,
-      message: "Attendance recorded successfully",
-      data: populatedRecord,
-    });
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
-// Update attendance record
+// Update Attendance
 export const updateAttendance = async (req, res) => {
   try {
     const record = await Attendance.findByIdAndUpdate(
       req.params.id,
       req.body,
-      {
-        new: true,
-        runValidators: true,
-      }
-    ).populate("employee");
+      { new: true, runValidators: true }
+    );
 
     if (!record) {
       return res.status(404).json({
@@ -62,7 +55,6 @@ export const updateAttendance = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "Attendance updated successfully",
       data: record,
     });
   } catch (error) {
@@ -73,7 +65,7 @@ export const updateAttendance = async (req, res) => {
   }
 };
 
-// Delete attendance record
+// Delete Attendance
 export const deleteAttendance = async (req, res) => {
   try {
     const record = await Attendance.findByIdAndDelete(req.params.id);
@@ -90,7 +82,7 @@ export const deleteAttendance = async (req, res) => {
       message: "Attendance deleted successfully",
     });
   } catch (error) {
-    res.status(500).json({
+    res.status(400).json({
       success: false,
       message: error.message,
     });

@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   CalendarCheck,
   Users,
@@ -11,26 +11,85 @@ import {
 
 import "./attendance.css";
 
-function Attendance() {
-  const [records, setRecords] = useState([
-    { id: "EMP001", name: "Aarav Sharma", department: "Engineering", checkIn: "09:02 AM", checkOut: "06:05 PM", status: "Present" },
-    { id: "EMP002", name: "Priya Verma", department: "HR", checkIn: "09:15 AM", checkOut: "06:10 PM", status: "Late" },
-    { id: "EMP003", name: "Rahul Mehta", department: "Finance", checkIn: "-", checkOut: "-", status: "Absent" },
-    { id: "EMP004", name: "Ananya Singh", department: "Marketing", checkIn: "08:55 AM", checkOut: "06:00 PM", status: "Present" },
-    { id: "EMP005", name: "Kabir Malhotra", department: "Engineering", checkIn: "09:05 AM", checkOut: "-", status: "Present" }
-  ]);
+const API_URL = "http://localhost:5000/api/attendance";
 
+function Attendance() {
+  const [records, setRecords] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const presentCount = records.filter(r => r.status === "Present").length;
-  const lateCount = records.filter(r => r.status === "Late").length;
-  const absentCount = records.filter(r => r.status === "Absent").length;
+  // Fetch attendance from MongoDB
+  async function fetchAttendance() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(API_URL);
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to fetch attendance");
+      }
+
+      setRecords(result.data || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchAttendance();
+  }, []);
+
+  // Update attendance status in MongoDB
+  async function updateStatus(id, status) {
+    try {
+      setError("");
+
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ status })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to update attendance");
+      }
+
+      setRecords(previous =>
+        previous.map(record =>
+          record._id === id ? result.data : record
+        )
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  const presentCount = records.filter(
+    r => r.status === "Present"
+  ).length;
+
+  const lateCount = records.filter(
+    r => r.status === "Late"
+  ).length;
+
+  const absentCount = records.filter(
+    r => r.status === "Absent"
+  ).length;
 
   const filteredRecords = records.filter(record => {
     const matchesSearch =
-      record.name.toLowerCase().includes(search.toLowerCase()) ||
-      record.id.toLowerCase().includes(search.toLowerCase());
+      (record.employeeName || "").toLowerCase().includes(search.toLowerCase()) ||
+      (record.employeeId || "").toLowerCase().includes(search.toLowerCase());
 
     const matchesFilter =
       filter === "All" || record.status === filter;
@@ -38,31 +97,38 @@ function Attendance() {
     return matchesSearch && matchesFilter;
   });
 
-  function updateStatus(id, status) {
-    setRecords(previous =>
-      previous.map(record =>
-        record.id === id ? { ...record, status } : record
-      )
-    );
-  }
-
+  // Export attendance as CSV
   function exportAttendance() {
-    const headings = ["Employee ID", "Name", "Department", "Check In", "Check Out", "Status"];
+    const headings = [
+      "Employee ID",
+      "Name",
+      "Department",
+      "Check In",
+      "Check Out",
+      "Status"
+    ];
 
     const rows = filteredRecords.map(record => [
-      record.id,
-      record.name,
+      record.employeeId,
+      record.employeeName,
       record.department,
-      record.checkIn,
-      record.checkOut,
+      record.checkIn || "-",
+      record.checkOut || "-",
       record.status
     ]);
 
     const csv = [headings, ...rows]
-      .map(row => row.map(value => `"${value}"`).join(","))
+      .map(row =>
+        row.map(value =>
+          `"${String(value ?? "").replace(/"/g, '""')}"`
+        ).join(",")
+      )
       .join("\n");
 
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;"
+    });
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
@@ -90,8 +156,20 @@ function Attendance() {
 
       <div className="attendance-date">
         <CalendarCheck size={18} />
-        <span>Sample Attendance Records</span>
+        <span>
+          {new Date().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          })}
+        </span>
       </div>
+
+      {error && (
+        <p className="attendance-error">
+          {error}
+        </p>
+      )}
 
       <div className="attendance-stats">
 
@@ -158,6 +236,7 @@ function Attendance() {
             <option value="Present">Present</option>
             <option value="Late">Late</option>
             <option value="Absent">Absent</option>
+            <option value="Half Day">Half Day</option>
           </select>
 
         </div>
@@ -178,40 +257,57 @@ function Attendance() {
             </thead>
 
             <tbody>
-              {filteredRecords.map(record => (
-                <tr key={record.id}>
-                  <td>{record.id}</td>
-                  <td className="attendance-employee-name">{record.name}</td>
-                  <td>{record.department}</td>
-                  <td>{record.checkIn}</td>
-                  <td>{record.checkOut}</td>
-
-                  <td>
-                    <span className={`attendance-status ${record.status.toLowerCase()}`}>
-                      {record.status}
-                    </span>
-                  </td>
-
-                  <td>
-                    <select
-                      className="status-select"
-                      value={record.status}
-                      onChange={e => updateStatus(record.id, e.target.value)}
-                    >
-                      <option value="Present">Present</option>
-                      <option value="Late">Late</option>
-                      <option value="Absent">Absent</option>
-                    </select>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredRecords.length === 0 && (
+              {loading ? (
                 <tr>
                   <td colSpan="7" className="attendance-empty">
-                    No attendance records found.
+                    Loading attendance records...
                   </td>
                 </tr>
+              ) : (
+                <>
+                  {filteredRecords.map(record => (
+                    <tr key={record._id}>
+                      <td>{record.employeeId}</td>
+
+                      <td className="attendance-employee-name">
+                        {record.employeeName}
+                      </td>
+
+                      <td>{record.department || "-"}</td>
+                      <td>{record.checkIn || "-"}</td>
+                      <td>{record.checkOut || "-"}</td>
+
+                      <td>
+                        <span className={`attendance-status ${record.status.toLowerCase().replace(" ", "-")}`}>
+                          {record.status}
+                        </span>
+                      </td>
+
+                      <td>
+                        <select
+                          className="status-select"
+                          value={record.status}
+                          onChange={e =>
+                            updateStatus(record._id, e.target.value)
+                          }
+                        >
+                          <option value="Present">Present</option>
+                          <option value="Late">Late</option>
+                          <option value="Absent">Absent</option>
+                          <option value="Half Day">Half Day</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {filteredRecords.length === 0 && (
+                    <tr>
+                      <td colSpan="7" className="attendance-empty">
+                        No attendance records found.
+                      </td>
+                    </tr>
+                  )}
+                </>
               )}
             </tbody>
 

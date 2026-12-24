@@ -3,26 +3,35 @@ import mongoose from "mongoose";
 
 const attendanceSchema = new mongoose.Schema(
   {
-    employee: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Employee",
+    employeeId: {
+      type: String,
       required: true,
+      trim: true,
+    },
+    employeeName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    department: {
+      type: String,
+      default: "",
     },
     date: {
       type: Date,
       required: true,
     },
     checkIn: {
-      type: Date,
-      default: null,
+      type: String,
+      default: "",
     },
     checkOut: {
-      type: Date,
-      default: null,
+      type: String,
+      default: "",
     },
     status: {
       type: String,
-      enum: ["Present", "Late", "Absent"],
+      enum: ["Present", "Absent", "Late", "Half Day"],
       default: "Present",
     },
   },
@@ -31,9 +40,9 @@ const attendanceSchema = new mongoose.Schema(
   }
 );
 
-// One attendance record per employee per day
+// Prevent duplicate attendance for the same employee on the same day
 attendanceSchema.index(
-  { employee: 1, date: 1 },
+  { employeeId: 1, date: 1 },
   { unique: true }
 );
 

@@ -2,16 +2,16 @@
 import express from "express";
 
 import {
-  getAttendance,
   createAttendance,
+  getAttendance,
   updateAttendance,
   deleteAttendance,
 } from "../controllers/attendanceController.js";
 
 const router = express.Router();
 
-router.get("/", getAttendance);
 router.post("/", createAttendance);
+router.get("/", getAttendance);
 router.put("/:id", updateAttendance);
 router.delete("/:id", deleteAttendance);
 
