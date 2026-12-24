@@ -1,192 +1,232 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Wallet,
   Users,
-  IndianRupee,
-  Clock,
-  Search,
-  Download,
   CheckCircle,
+  Clock,
+  Plus,
+  Search,
+  Trash2,
   X,
+  IndianRupee,
 } from "lucide-react";
+
 import "./payroll.css";
 
-const initialPayroll = [
-  {
-    id: 1,
-    empId: "EMP001",
-    name: "Aarav Sharma",
-    department: "Engineering",
-    basic: 35000,
-    allowances: 8000,
-    deductions: 2500,
-    status: "Paid",
-  },
-  {
-    id: 2,
-    empId: "EMP002",
-    name: "Priya Verma",
-    department: "HR",
-    basic: 30000,
-    allowances: 6000,
-    deductions: 2000,
-    status: "Pending",
-  },
-  {
-    id: 3,
-    empId: "EMP003",
-    name: "Rahul Mehta",
-    department: "Finance",
-    basic: 40000,
-    allowances: 9000,
-    deductions: 3000,
-    status: "Paid",
-  },
-  {
-    id: 4,
-    empId: "EMP004",
-    name: "Ananya Singh",
-    department: "Marketing",
-    basic: 32000,
-    allowances: 7000,
-    deductions: 2500,
-    status: "Pending",
-  },
-  {
-    id: 5,
-    empId: "EMP005",
-    name: "Kabir Malhotra",
-    department: "Engineering",
-    basic: 38000,
-    allowances: 8500,
-    deductions: 3000,
-    status: "Paid",
-  },
-];
+const API = "http://localhost:5000/api";
 
 function Payroll() {
-  const [payroll, setPayroll] = useState(initialPayroll);
+  const [payrolls, setPayrolls] = useState([]);
+  const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("All");
-  const [selectedEmployee, setSelectedEmployee] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const getNetSalary = (employee) =>
-    employee.basic + employee.allowances - employee.deductions;
+  const [form, setForm] = useState({
+    employeeId: "",
+    month: "",
+    basicSalary: "",
+    allowances: "0",
+    deductions: "0",
+  });
 
-  const totalSalary = payroll.reduce(
-    (sum, employee) => sum + getNetSalary(employee),
+  const fetchData = async () => {
+    try {
+      const [payrollRes, employeeRes] = await Promise.all([
+        fetch(`${API}/payroll`),
+        fetch(`${API}/employees`),
+      ]);
+
+      const payrollData = await payrollRes.json();
+      const employeeData = await employeeRes.json();
+
+      if (payrollData.success) setPayrolls(payrollData.data);
+
+      if (employeeData.success) {
+        setEmployees(employeeData.data);
+      }
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const selectedEmployee = employees.find(
+    (emp) => emp.employeeId === form.employeeId
+  );
+
+  const basic = Number(form.basicSalary) || 0;
+  const allowances = Number(form.allowances) || 0;
+  const deductions = Number(form.deductions) || 0;
+
+  const netSalary = basic + allowances - deductions;
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!selectedEmployee) {
+      alert("Please select an employee");
+      return;
+    }
+
+    if (netSalary < 0) {
+      alert("Deductions cannot exceed total earnings");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API}/payroll`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          employeeId: selectedEmployee.employeeId,
+          employeeName: selectedEmployee.fullName,
+          department: selectedEmployee.department,
+          month: form.month,
+          basicSalary: basic,
+          allowances,
+          deductions,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to create payroll");
+      }
+
+      alert("Payroll created successfully!");
+
+      setForm({
+        employeeId: "",
+        month: "",
+        basicSalary: "",
+        allowances: "0",
+        deductions: "0",
+      });
+
+      setShowForm(false);
+      fetchData();
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateStatus = async (id, paymentStatus) => {
+    try {
+      const response = await fetch(`${API}/payroll/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentStatus }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) throw new Error(result.message);
+
+      fetchData();
+    } catch (error) {
+      alert(error.message || "Could not update payment status");
+    }
+  };
+
+  const deletePayroll = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this payroll?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API}/payroll/${id}`, {
+        method: "DELETE",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) throw new Error(result.message);
+
+      fetchData();
+    } catch (error) {
+      alert(error.message || "Could not delete payroll");
+    }
+  };
+
+  const filteredPayrolls = payrolls.filter((item) =>
+    `${item.employeeName} ${item.employeeId} ${item.department} ${item.month}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+
+  const totalPayroll = payrolls.reduce(
+    (sum, item) => sum + item.netSalary,
     0
   );
 
-  const paidCount = payroll.filter((e) => e.status === "Paid").length;
-  const pendingCount = payroll.filter((e) => e.status === "Pending").length;
+  const paidCount = payrolls.filter(
+    (item) => item.paymentStatus === "Paid"
+  ).length;
 
-  const filteredPayroll = payroll.filter((employee) => {
-    const matchesSearch =
-      employee.name.toLowerCase().includes(search.toLowerCase()) ||
-      employee.empId.toLowerCase().includes(search.toLowerCase());
+  const pendingCount = payrolls.filter(
+    (item) => item.paymentStatus === "Pending"
+  ).length;
 
-    const matchesFilter =
-      filter === "All" || employee.status === filter;
-
-    return matchesSearch && matchesFilter;
-  });
-
-  const markAsPaid = (id) => {
-    setPayroll((previous) =>
-      previous.map((employee) =>
-        employee.id === id ? { ...employee, status: "Paid" } : employee
-      )
-    );
-  };
-
-  const exportPayroll = () => {
-    const headings = [
-      "Employee ID",
-      "Employee Name",
-      "Department",
-      "Basic Salary",
-      "Allowances",
-      "Deductions",
-      "Net Salary",
-      "Status",
-    ];
-
-    const rows = payroll.map((e) => [
-      e.empId,
-      e.name,
-      e.department,
-      e.basic,
-      e.allowances,
-      e.deductions,
-      getNetSalary(e),
-      e.status,
-    ]);
-
-    const csv = [headings, ...rows]
-      .map((row) =>
-        row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")
-      )
-      .join("\n");
-
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "erpay-payroll.csv";
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const formatCurrency = (amount) =>
-    `₹${amount.toLocaleString("en-IN")}`;
+  const money = (amount) =>
+    new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    }).format(amount || 0);
 
   return (
     <div className="payroll-page">
-      <div className="payroll-header">
+      <div className="payroll-heading">
         <div>
           <h1>Payroll Management</h1>
-          <p>Manage employee salaries and monthly payroll.</p>
+          <p>Manage employee salaries and payments</p>
         </div>
 
-        <button className="payroll-export-btn" onClick={exportPayroll}>
-          <Download size={17} />
-          Export Payroll
+        <button
+          className="payroll-primary-btn"
+          onClick={() => setShowForm(true)}
+        >
+          <Plus size={18} /> Generate Payroll
         </button>
-      </div>
-
-      <div className="payroll-month-banner">
-        <div>
-          <span>PAYROLL PERIOD</span>
-          <h2>December 2026</h2>
-        </div>
-        <Wallet size={27} />
       </div>
 
       <div className="payroll-stats">
         <div className="payroll-stat-card">
-          <div className="payroll-stat-icon salary-stat">
-            <IndianRupee />
+          <div className="payroll-stat-icon purple">
+            <Wallet />
           </div>
           <div>
-            <p>Total Net Payroll</p>
-            <h2>{formatCurrency(totalSalary)}</h2>
+            <p>Total Payroll</p>
+            <h2>{money(totalPayroll)}</h2>
           </div>
         </div>
 
         <div className="payroll-stat-card">
-          <div className="payroll-stat-icon employees-stat">
+          <div className="payroll-stat-icon blue">
             <Users />
           </div>
           <div>
-            <p>Total Employees</p>
-            <h2>{payroll.length}</h2>
+            <p>Total Records</p>
+            <h2>{payrolls.length}</h2>
           </div>
         </div>
 
         <div className="payroll-stat-card">
-          <div className="payroll-stat-icon paid-stat">
+          <div className="payroll-stat-icon green">
             <CheckCircle />
           </div>
           <div>
@@ -196,7 +236,7 @@ function Payroll() {
         </div>
 
         <div className="payroll-stat-card">
-          <div className="payroll-stat-icon pending-stat">
+          <div className="payroll-stat-icon orange">
             <Clock />
           </div>
           <div>
@@ -209,27 +249,19 @@ function Payroll() {
       <div className="payroll-table-card">
         <div className="payroll-table-heading">
           <div>
-            <h2>Employee Salary Details</h2>
-            <p>December 2026 salary records</p>
+            <h2>Salary Records</h2>
+            <p>Employee-wise salary details</p>
           </div>
-        </div>
 
-        <div className="payroll-toolbar">
           <div className="payroll-search">
             <Search size={18} />
             <input
               type="text"
-              placeholder="Search employee or ID..."
+              placeholder="Search employee..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="All">All Employees</option>
-            <option value="Paid">Paid</option>
-            <option value="Pending">Pending</option>
-          </select>
         </div>
 
         <div className="payroll-table-wrapper">
@@ -237,64 +269,61 @@ function Payroll() {
             <thead>
               <tr>
                 <th>Employee</th>
+                <th>Month</th>
                 <th>Basic Salary</th>
                 <th>Allowances</th>
                 <th>Deductions</th>
                 <th>Net Salary</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
-              {filteredPayroll.map((employee) => (
-                <tr key={employee.id}>
+              {filteredPayrolls.map((item) => (
+                <tr key={item._id}>
                   <td>
-                    <div className="payroll-employee">
-                      <strong>{employee.name}</strong>
-                      <span>{employee.empId} · {employee.department}</span>
-                    </div>
+                    <strong>{item.employeeName}</strong>
+                    <small>{item.employeeId}</small>
                   </td>
-
-                  <td>{formatCurrency(employee.basic)}</td>
-                  <td>{formatCurrency(employee.allowances)}</td>
-                  <td>{formatCurrency(employee.deductions)}</td>
-
-                  <td className="net-salary">
-                    {formatCurrency(getNetSalary(employee))}
-                  </td>
-
+                  <td>{item.month}</td>
+                  <td>{money(item.basicSalary)}</td>
+                  <td>{money(item.allowances)}</td>
+                  <td>{money(item.deductions)}</td>
+                  <td><strong>{money(item.netSalary)}</strong></td>
                   <td>
-                    <span className={`payroll-status ${employee.status.toLowerCase()}`}>
-                      {employee.status}
+                    <span
+                      className={`payroll-status ${item.paymentStatus.toLowerCase()}`}
+                    >
+                      {item.paymentStatus}
                     </span>
                   </td>
-
                   <td>
-                    <div className="payroll-actions">
+                    {item.paymentStatus === "Pending" ? (
                       <button
-                        className="view-salary-btn"
-                        onClick={() => setSelectedEmployee(employee)}
+                        className="payroll-pay-btn"
+                        onClick={() => updateStatus(item._id, "Paid")}
                       >
-                        View
+                        Mark Paid
                       </button>
+                    ) : (
+                      <span className="payroll-paid-label">Completed</span>
+                    )}
 
-                      {employee.status === "Pending" && (
-                        <button
-                          className="mark-paid-btn"
-                          onClick={() => markAsPaid(employee.id)}
-                        >
-                          Mark Paid
-                        </button>
-                      )}
-                    </div>
+                    <button
+                      className="payroll-delete-btn"
+                      onClick={() => deletePayroll(item._id)}
+                      title="Delete payroll"
+                    >
+                      <Trash2 size={17} />
+                    </button>
                   </td>
                 </tr>
               ))}
 
-              {filteredPayroll.length === 0 && (
+              {filteredPayrolls.length === 0 && (
                 <tr>
-                  <td colSpan="7" className="payroll-empty">
+                  <td colSpan="8" className="payroll-empty">
                     No payroll records found.
                   </td>
                 </tr>
@@ -302,55 +331,113 @@ function Payroll() {
             </tbody>
           </table>
         </div>
-
-        <div className="payroll-record-count">
-          Showing {filteredPayroll.length} of {payroll.length} employees
-        </div>
       </div>
 
-      {selectedEmployee && (
+      {showForm && (
         <div className="payroll-modal-overlay">
           <div className="payroll-modal">
-            <div className="payroll-modal-header">
+            <div className="payroll-modal-heading">
               <div>
-                <h2>Salary Details</h2>
-                <p>{selectedEmployee.name} · {selectedEmployee.empId}</p>
+                <h2>Generate Payroll</h2>
+                <p>Create a new employee salary record</p>
               </div>
+
               <button
-                className="close-payroll-modal"
-                onClick={() => setSelectedEmployee(null)}
+                className="payroll-close-btn"
+                onClick={() => setShowForm(false)}
               >
-                <X size={20} />
+                <X />
               </button>
             </div>
 
-            <div className="salary-breakdown">
-              <div>
-                <span>Basic Salary</span>
-                <strong>{formatCurrency(selectedEmployee.basic)}</strong>
-              </div>
-              <div>
-                <span>Allowances</span>
-                <strong>{formatCurrency(selectedEmployee.allowances)}</strong>
-              </div>
-              <div>
-                <span>Deductions</span>
-                <strong className="deduction-amount">
-                  - {formatCurrency(selectedEmployee.deductions)}
+            <form onSubmit={handleSubmit}>
+              <label>Select Employee</label>
+              <select
+                name="employeeId"
+                value={form.employeeId}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Choose employee</option>
+                {employees
+                  .filter((emp) => emp.status === "Active")
+                  .map((emp) => (
+                    <option key={emp._id} value={emp.employeeId}>
+                      {emp.fullName} ({emp.employeeId})
+                    </option>
+                  ))}
+              </select>
+
+              {selectedEmployee && (
+                <div className="payroll-employee-info">
+                  Department: {selectedEmployee.department || "Not specified"}
+                </div>
+              )}
+
+              <label>Salary Month</label>
+              <input
+                type="month"
+                name="month"
+                value={form.month}
+                onChange={handleChange}
+                required
+              />
+
+              <label>Basic Salary (₹)</label>
+              <input
+                type="number"
+                name="basicSalary"
+                min="0"
+                value={form.basicSalary}
+                onChange={handleChange}
+                placeholder="Enter basic salary"
+                required
+              />
+
+              <label>Allowances (₹)</label>
+              <input
+                type="number"
+                name="allowances"
+                min="0"
+                value={form.allowances}
+                onChange={handleChange}
+              />
+
+              <label>Deductions (₹)</label>
+              <input
+                type="number"
+                name="deductions"
+                min="0"
+                value={form.deductions}
+                onChange={handleChange}
+              />
+
+              <div className="payroll-net-preview">
+                <span>Net Salary</span>
+                <strong>
+                  <IndianRupee size={17} />
+                  {netSalary.toLocaleString("en-IN")}
                 </strong>
               </div>
-              <div className="salary-total">
-                <span>Net Salary</span>
-                <strong>{formatCurrency(getNetSalary(selectedEmployee))}</strong>
-              </div>
-            </div>
 
-            <button
-              className="close-details-btn"
-              onClick={() => setSelectedEmployee(null)}
-            >
-              Close
-            </button>
+              <div className="payroll-form-actions">
+                <button
+                  type="button"
+                  className="payroll-cancel-btn"
+                  onClick={() => setShowForm(false)}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="payroll-primary-btn"
+                  disabled={loading || netSalary < 0}
+                >
+                  {loading ? "Saving..." : "Generate Payroll"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
