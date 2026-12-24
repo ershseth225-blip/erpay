@@ -208,9 +208,12 @@ function Leave() {
   ).length;
 
   const filteredLeaves = leaves.filter(leave => {
+    const employeeName = (leave.employeeName || "").toLowerCase();
+    const employeeId = (leave.employeeId || "").toLowerCase();
+
     const matchesSearch =
-      leave.employeeName.toLowerCase().includes(search.toLowerCase()) ||
-      leave.employeeId.toLowerCase().includes(search.toLowerCase());
+      employeeName.includes(search.toLowerCase()) ||
+      employeeId.includes(search.toLowerCase());
 
     const matchesFilter =
       filter === "All" || leave.status === filter;
@@ -262,7 +265,6 @@ function Leave() {
           </div>
 
           <form onSubmit={applyLeave}>
-
             <div className="leave-form-grid">
 
               <div className="leave-field">
@@ -285,6 +287,10 @@ function Leave() {
                     </option>
                   ))}
                 </select>
+
+                {employees.length === 0 && (
+                  <small>No active employees found.</small>
+                )}
               </div>
 
               <div className="leave-field">
@@ -358,7 +364,6 @@ function Leave() {
                 {saving ? "Submitting..." : "Submit Application"}
               </button>
             </div>
-
           </form>
         </div>
       )}
@@ -434,7 +439,6 @@ function Leave() {
         </div>
 
         <div className="leave-table-wrapper">
-
           <table className="leave-table">
 
             <thead>
@@ -450,7 +454,6 @@ function Leave() {
             </thead>
 
             <tbody>
-
               {loading ? (
                 <tr>
                   <td colSpan="7" className="leave-empty">
@@ -480,7 +483,7 @@ function Leave() {
                       <td>{leave.reason}</td>
 
                       <td>
-                        <span className={`leave-status ${leave.status.toLowerCase()}`}>
+                        <span className={`leave-status ${(leave.status || "").toLowerCase()}`}>
                           {leave.status}
                         </span>
                       </td>
@@ -531,7 +534,6 @@ function Leave() {
                   )}
                 </>
               )}
-
             </tbody>
 
           </table>
