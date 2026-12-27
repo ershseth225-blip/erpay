@@ -7,7 +7,7 @@ import {
   getEmployeeById,
   updateEmployee,
   deleteEmployee,
-} from "../controllers/employeeController.js";
+} from "../controllers/employeecontroller.js";
 
 const router = express.Router();
 

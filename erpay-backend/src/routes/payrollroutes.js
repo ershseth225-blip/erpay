@@ -6,7 +6,7 @@ import {
   createPayroll,
   updatePayroll,
   deletePayroll,
-} from "../controllers/payrollController.js";
+} from "../controllers/payrollcontroller.js";
 
 const router = express.Router();
 

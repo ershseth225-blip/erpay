@@ -6,7 +6,7 @@ import {
   createLeave,
   updateLeave,
   deleteLeave,
-} from "../controllers/leaveController.js";
+} from "../controllers/LeaveController.js";
 
 const router = express.Router();
 
