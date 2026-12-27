@@ -14,7 +14,7 @@ import {
 
 import "./payroll.css";
 
-const API = "http://localhost:5000/api";
+const API = "/api";
 
 function Payroll() {
   const [payrolls, setPayrolls] = useState([]);

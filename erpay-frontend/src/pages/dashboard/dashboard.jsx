@@ -10,7 +10,7 @@ import {
 
 import "./dashboard.css";
 
-const API = "http://localhost:5000/api";
+const API = "/api";
 
 function getLocalDateKey(date) {
   const year = date.getFullYear();
