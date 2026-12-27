@@ -13,8 +13,8 @@ import {
 
 import "./leave.css";
 
-const LEAVE_API = "http://localhost:5000/api/leaves";
-const EMPLOYEE_API = "http://localhost:5000/api/employees";
+const LEAVE_API = "/api/leaves";
+const EMPLOYEE_API = "/api/employees";
 
 function Leave() {
   const [leaves, setLeaves] = useState([]);

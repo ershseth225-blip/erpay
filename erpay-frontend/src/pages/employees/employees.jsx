@@ -11,7 +11,7 @@ import {
 
 import "./employees.css";
 
-const API_URL = "http://localhost:5000/api/employees";
+const API_URL = "/api/employees";
 
 function Employees() {
   const [employees, setEmployees] = useState([]);

@@ -14,8 +14,8 @@ import {
 
 import "./attendance.css";
 
-const API_URL = "http://localhost:5000/api/attendance";
-const EMPLOYEE_API = "http://localhost:5000/api/employees";
+const API_URL = "/api/attendance";
+const EMPLOYEE_API = "/api/employees";
 
 // Get today's date in local timezone
 function getToday() {
