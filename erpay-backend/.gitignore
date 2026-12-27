@@ -1,11 +1,4 @@
-# Backend environment variables
-erpay-backend/.env
-erpay-backend/.env.local
-erpay-backend/.env.production
-
-# Dependencies
-erpay-backend/node_modules/
-erpay-frontend/node_modules/
-
-# Frontend build
-erpay-frontend/dist/
+node_modules/
+.env
+.env.local
+.env.production

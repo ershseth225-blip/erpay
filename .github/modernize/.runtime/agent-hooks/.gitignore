@@ -5,3 +5,7 @@ node_modules/
 
 erpay-backend/.env
 erpay-frontend/.env 
+node_modules/
+.env
+.env.local
+.env.production
