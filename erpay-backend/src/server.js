@@ -9,11 +9,11 @@ import dotenv from "dotenv";
 
 import connectDB from "./config/db.js";
 
-import employeeRoutes from "./routes/employeeRoutes.js";
-import attendanceRoutes from "./routes/attendanceRoutes.js";
-import leaveRoutes from "./routes/leaveRoutes.js";
-import payrollRoutes from "./routes/payrollRoutes.js";
-import authRoutes from "./routes/authRoutes.js";
+import employeeRoutes from "./routes/employeeroutes.js";
+import attendanceRoutes from "./routes/attendanceroutes.js";
+import authRoutes from "./routes/authroutes.js";
+import leaveRoutes from "./routes/leaveroutes.js";
+import payrollRoutes from "./routes/payrollroutes.js";
 
 dotenv.config();
 
@@ -35,9 +35,9 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/employees", employeeRoutes);
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api/leaves", leaveRoutes);
 app.use("/api/payroll", payrollRoutes);
-app.use("/api/auth", authRoutes);
 
 const PORT = process.env.PORT || 5000;
 
